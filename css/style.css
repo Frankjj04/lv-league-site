@@ -3013,3 +3013,13 @@ tbody td:first-child { color: var(--ink); font-weight: 700; }
 /* Tabla: start a new season (2026-11-12) */
 .tb-reset { margin: 28px 0 8px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); }
 .tb-reset .tb-help { margin-top: 10px; }
+
+.r-list { margin: 0 0 18px; padding-left: 1.2em; color: var(--text-dim); font-size: .92rem; line-height: 1.6; }
+.r-go {
+  width: 100%; margin-top: 6px; padding: 14px 18px; border: none; border-radius: 10px;
+  background: #C62828; color: #fff; font: 700 1rem var(--font-body); cursor: pointer;
+}
+.r-go:disabled { opacity: .35; cursor: not-allowed; }
+.r-list li { list-style: disc; }
+.r-cancel { width: 100%; justify-content: center; margin-top: 10px; color: #333 !important; border-color: #bbb !important; background: #fff !important; }
+.r-error { color: #FF8A80; font-size: .9rem; margin: 6px 0; }

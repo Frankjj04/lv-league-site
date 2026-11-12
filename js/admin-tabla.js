@@ -126,14 +126,35 @@
       '</tbody></table></div>';
   }
 
-  /* A new season: the table starts from zero. The games already finished
-     stay on the calendar with their scores, so the starting table is saved
-     as exactly minus what they add — the public table then shows 0 for
-     every team, and the next games add on top as usual. */
-  $('tResetBtn').addEventListener('click', async () => {
+  /* A new season: the table starts from zero. Two steps so it can't happen
+     by accident (coach, 2026-11-12): the button opens a sheet, and the sheet
+     only lets go after typing CERO. The finished games stay on the calendar
+     with their scores, so the starting table is saved as exactly minus what
+     they add — every team shows 0 and the next games add on top. */
+  let resetDivision = '';
+  const closeReset = () => { $('resetSheet').hidden = true; resetDivision = ''; };
+
+  $('tResetBtn').addEventListener('click', () => {
+    resetDivision = activeDivision;
+    $('rTitle').textContent = 'Poner en 0 la tabla de ' + division().es;
+    $('rLede').textContent = 'Vas a empezar una temporada nueva en ' + division().es + '.';
+    $('r-word').value = '';
+    $('r-go').disabled = true;
+    $('r-error').hidden = true;
+    $('resetSheet').hidden = false;
+    $('r-word').focus();
+  });
+  $('r-word').addEventListener('input', () => {
+    $('r-go').disabled = $('r-word').value.trim().toUpperCase() !== 'CERO';
+  });
+  document.querySelectorAll('[data-close-reset]').forEach((el) => el.addEventListener('click', closeReset));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('resetSheet').hidden) closeReset(); });
+
+  $('r-go').addEventListener('click', async () => {
+    // The sheet belongs to the division it was opened for.
+    if (!resetDivision || resetDivision !== activeDivision) return closeReset();
+    if ($('r-word').value.trim().toUpperCase() !== 'CERO') return;
     const name = division().es;
-    if (!confirm('¿Poner en 0 la tabla de ' + name + '?\n\nTodos los equipos quedan con 0 partidos y 0 puntos. ' +
-        'Esto es para empezar una temporada nueva y no se puede deshacer.')) return;
     const played = fromGames();
     const start = {};
     (division().teams || []).forEach((team) => {
@@ -142,15 +163,17 @@
       start[team] = {};
       KEYS.forEach((k) => { if (g[k]) start[team][k] = -g[k]; });
     });
-    $('tResetBtn').disabled = true;
+    $('r-go').disabled = true;
     try {
       await save(division().teams || [], start);
+      closeReset();
       render();
       toast('Listo. La tabla de ' + name + ' quedó en 0.');
     } catch (err) {
-      if (err.message !== 'signed_out') alert(err.message);
-    } finally {
-      $('tResetBtn').disabled = false;
+      if (err.message === 'signed_out') return closeReset();
+      $('r-error').textContent = err.message;
+      $('r-error').hidden = false;
+      $('r-go').disabled = false;
     }
   });
 

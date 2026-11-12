@@ -149,7 +149,7 @@
 
   <!-- New season: every team of this division back to 0 (coach, 2026-11-12) -->
   <div class="tb-reset" id="tReset" hidden>
-    <button type="button" class="adm-btn" id="tResetBtn">Poner tabla en 0</button>
+    <button type="button" class="adm-btn" id="tResetBtn">Poner tabla en 0…</button>
     <p class="tb-help" id="tResetHelp">Para empezar una temporada nueva: todos los equipos de esta división
       quedan en 0. Los resultados de antes se quedan en el calendario, pero ya no cuentan en la tabla.</p>
   </div>
@@ -386,6 +386,29 @@
         <button type="button" id="g-del">Borrar este partido</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- ========== PUT A DIVISION'S TABLE AT 0 — step 2 of 2 ========== -->
+<div class="adm-sheet" id="resetSheet" hidden role="dialog" aria-modal="true" aria-labelledby="rTitle">
+  <div class="adm-sheet-scrim" data-close-reset></div>
+  <div class="adm-sheet-panel">
+    <button type="button" class="adm-sheet-x" data-close-reset aria-label="Cerrar">&times;</button>
+    <h2 id="rTitle" class="add-title">Poner tabla en 0</h2>
+    <p class="add-lede" id="rLede"></p>
+    <ul class="r-list">
+      <li>Todos los equipos de esta división quedan con 0 partidos y 0 puntos.</li>
+      <li>Los resultados de antes se quedan en el calendario, pero ya no cuentan en la tabla.</li>
+      <li>Las otras divisiones no cambian.</li>
+      <li><strong>No se puede deshacer.</strong></li>
+    </ul>
+    <div class="field">
+      <label for="r-word">Para confirmar, escribe <strong>CERO</strong></label>
+      <input type="text" id="r-word" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+    </div>
+    <p class="r-error" id="r-error" hidden></p>
+    <button type="button" class="r-go" id="r-go" disabled>Sí, poner en 0</button>
+    <button type="button" class="adm-btn adm-btn--quiet r-cancel" data-close-reset>Cancelar</button>
   </div>
 </div>
 
