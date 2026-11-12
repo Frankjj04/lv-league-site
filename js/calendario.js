@@ -249,7 +249,9 @@
   }
 
   function renderTable() {
-    if (!inDivision().some((g) => g.status === 'final') && !Object.keys(startTable()).length) {
+    // A division with games on the calendar shows its table even at 0 (a new
+    // season before its first result); one with no games yet shows the note.
+    if (!inDivision().length && !Object.keys(startTable()).length) {
       return '<p class="sched-empty">' + esc(t('sc_empty_table')) + '</p>';
     }
     const cols = ['p', 'w', 'd', 'l', 'gf', 'ga', 'gd', 'pts'];

@@ -102,6 +102,8 @@
 
     const rows = table();
     $('tEmpty').hidden = rows.length > 0;
+    $('tReset').hidden = !rows.length;
+    $('tResetBtn').textContent = 'Poner en 0 la tabla de ' + division().es;
     if (!rows.length) {
       $('tTable').innerHTML = '';
       $('tEmpty').innerHTML = '<strong>Esta división no tiene equipos.</strong>Toca “Agregar equipo” para empezar.';
@@ -123,6 +125,34 @@
       ).join('') +
       '</tbody></table></div>';
   }
+
+  /* A new season: the table starts from zero. The games already finished
+     stay on the calendar with their scores, so the starting table is saved
+     as exactly minus what they add — the public table then shows 0 for
+     every team, and the next games add on top as usual. */
+  $('tResetBtn').addEventListener('click', async () => {
+    const name = division().es;
+    if (!confirm('¿Poner en 0 la tabla de ' + name + '?\n\nTodos los equipos quedan con 0 partidos y 0 puntos. ' +
+        'Esto es para empezar una temporada nueva y no se puede deshacer.')) return;
+    const played = fromGames();
+    const start = {};
+    (division().teams || []).forEach((team) => {
+      const g = played.get(team);
+      if (!g) return;
+      start[team] = {};
+      KEYS.forEach((k) => { if (g[k]) start[team][k] = -g[k]; });
+    });
+    $('tResetBtn').disabled = true;
+    try {
+      await save(division().teams || [], start);
+      render();
+      toast('Listo. La tabla de ' + name + ' quedó en 0.');
+    } catch (err) {
+      if (err.message !== 'signed_out') alert(err.message);
+    } finally {
+      $('tResetBtn').disabled = false;
+    }
+  });
 
   $('tDivTabs').addEventListener('click', (e) => {
     const b = e.target.closest('[data-div]');

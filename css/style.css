@@ -3009,3 +3009,7 @@ tbody td:first-child { color: var(--ink); font-weight: 700; }
   .tb-table td.tb-edit, .tb-table th.tb-edit-h { display: none; }
   .tb-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Tabla: start a new season (2026-11-12) */
+.tb-reset { margin: 28px 0 8px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); }
+.tb-reset .tb-help { margin-top: 10px; }
