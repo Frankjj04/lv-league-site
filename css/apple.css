@@ -1,0 +1,268 @@
+/* =========================================
+   APPLE DESIGN LAB (preview only — branch apple-design-lab)
+   Layered on top of style.css. Screen only: printed credentials keep
+   their own look. Same orange from the crest, used with restraint;
+   Apple neutrals (#F5F5F7, #1D1D1F), system type, glass nav, soft cards.
+   ========================================= */
+
+@media screen {
+
+:root {
+  --ink: #1d1d1f;
+  --text: #1d1d1f;
+  --text-dim: #6e6e73;
+  --text-mute: #86868b;
+  --bg: #ffffff;
+  --bg-alt: #f5f5f7;
+  --surface-2: #f5f5f7;
+  --line: rgba(0, 0, 0, 0.1);
+  --orange-deep: #b45309;   /* readable orange text on white */
+  --radius: 20px;
+  --radius-sm: 14px;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 30px -12px rgba(0,0,0,.14);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.04), 0 4px 14px -6px rgba(0,0,0,.1);
+  --ease: cubic-bezier(.25,.1,.25,1);
+}
+
+body { font-size: 17px; line-height: 1.47; letter-spacing: -0.012em; }
+p { color: var(--text-dim); text-wrap: pretty; }
+
+/* ---------- type: big, confident, tight tracking — no all-caps posters ---------- */
+h1, h2, h3, h4 {
+  font-family: var(--font-head);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(2.6rem, 6.4vw, 4.6rem); letter-spacing: -0.04em; }
+h2 { font-size: clamp(2rem, 4.4vw, 3rem); }
+h3 { font-size: clamp(1.2rem, 2vw, 1.45rem); letter-spacing: -0.02em; font-weight: 600; }
+
+/* Key words: plain orange text instead of orange blocks */
+.accent, .hl {
+  background: none !important;
+  padding: 0 !important;
+  color: var(--orange-deep) !important;
+}
+
+.eyebrow {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--orange-deep);
+  margin-bottom: 8px;
+}
+.eyebrow::before { display: none; }
+
+/* ---------- buttons: pills, sentence case, feedback on press ---------- */
+.btn {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  padding: 13px 24px;
+  min-height: 46px;
+  border-width: 0;
+  transition: transform 120ms ease-out, filter .2s var(--ease), background-color .2s var(--ease);
+}
+.btn:hover { transform: none; }
+.btn:active { transform: scale(0.97); }
+.btn--lg { padding: 15px 30px; font-size: 1.05rem; }
+.btn--primary { background: var(--orange); color: #1d1d1f; box-shadow: none; }
+.btn--primary:hover { background: var(--orange); filter: brightness(1.05); box-shadow: none; }
+.btn--ghost { background: rgba(118,118,128,.12); color: var(--ink); }
+.btn--ghost:hover { background: rgba(118,118,128,.18); color: var(--ink); }
+
+/* ---------- glass navigation ---------- */
+.navbar, .navbar.scrolled {
+  background: rgba(255,255,255,.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0;
+  box-shadow: inset 0 -0.5px 0 rgba(0,0,0,.16);
+  padding: 8px 24px;
+}
+.logo-mark, .navbar.scrolled .logo-mark { width: 38px; height: 38px; border-radius: 9px; mix-blend-mode: normal; }
+.logo-word .l1 { font-family: var(--font-head); font-weight: 700; font-size: .95rem; letter-spacing: -0.01em; color: var(--ink); }
+.logo-word .l2 { font-family: var(--font-head); font-weight: 600; font-size: .68rem; letter-spacing: .08em; color: var(--orange-deep); }
+.nav-links { gap: 6px; }
+.nav-links a {
+  font-size: .9rem; font-weight: 500; letter-spacing: -0.01em; text-transform: none;
+  color: var(--text-dim); padding: 6px 12px; border-radius: 999px;
+}
+.nav-links a.active { color: var(--ink); font-weight: 600; }
+.nav-links a.active::after { display: none; }
+.nav-cta { padding: 8px 16px !important; font-weight: 600 !important; }
+.lang-toggle { background: rgba(118,118,128,.12); border: 0; padding: 2px; border-radius: 9px; }
+.lang-btn { border-radius: 7px; font-size: .75rem; letter-spacing: 0; padding: 5px 10px; color: var(--ink); }
+.lang-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.mobile-nav { background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+.mobile-nav a { font-family: var(--font-head); font-weight: 600; font-size: 1.75rem; letter-spacing: -0.02em; color: var(--ink); }
+.mobile-nav .nav-cta { text-transform: none; letter-spacing: -0.01em; font-size: 1rem; }
+
+/* ---------- home: light poster, the skyline kept as a quiet signature ---------- */
+.poster {
+  background: linear-gradient(180deg, #f5f5f7 0%, #ffffff 100%);
+  border-bottom: 0;
+  padding-top: 120px;
+}
+.poster-crest { width: 104px; height: 104px; border-radius: 24px; box-shadow: 0 12px 34px -10px rgba(0,0,0,.28); margin-bottom: 22px; }
+.poster-eyebrow { color: var(--orange-deep); text-shadow: none; }
+.poster-title { color: var(--ink); text-shadow: none; font-size: clamp(3rem, 8.4vw, 5.6rem); line-height: 1; letter-spacing: -0.045em; margin: 6px 0 18px; }
+.poster-season {
+  font-family: var(--font-body); font-size: .95rem; font-weight: 600; letter-spacing: -0.01em;
+  color: var(--ink); background: rgba(118,118,128,.12); padding: 6px 14px;
+}
+.poster-ghost { background: rgba(118,118,128,.12) !important; color: var(--ink) !important; border: 0 !important; }
+.hero-scape .mtn-back  { fill: #fbe3c4; }
+.hero-scape .mtn-front { fill: #f8c98d; }
+.hero-scape .city      { fill: #1d1d1f; opacity: .9; }
+.hero-scape .beam      { fill: #fff; opacity: .6; }
+.hero-scape .wheel-legs, .hero-scape .wheel-rim, .hero-scape .wheel-spokes { stroke: #1d1d1f; opacity: .9; }
+
+/* This week: light section, cards like Apple Sports tiles */
+.week { background: #f5f5f7; }
+.week-head h2 { color: var(--ink); }
+.week-head h2 .accent { color: var(--orange-deep) !important; }
+.week-head .eyebrow { color: var(--orange-deep); }
+.week .sched-empty { color: var(--text-dim); border: 0; background: #fff; }
+.wk-card, .week .wk-card {
+  background: #fff; border: 0; border-radius: 20px; padding: 18px 20px; text-align: left;
+  box-shadow: var(--shadow-sm);
+}
+.wk-when { font-family: var(--font-body); }
+.wk-day { font-size: .9rem; font-weight: 600; color: var(--orange-deep); }
+.wk-time { font-size: 1.05rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.wk-div { text-transform: none; letter-spacing: 0; font-size: .82rem; color: var(--text-mute); margin: 2px 0 12px; }
+.wk-team { font-family: var(--font-head); font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; text-align: left; }
+.wk-vs { text-transform: none; letter-spacing: 0; font-size: .8rem; color: var(--text-mute); text-align: left; margin: 2px 0; }
+.wk-field { border-top: 0.5px solid var(--line); text-align: left; font-size: .82rem; }
+.wk-score { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ---------- inner page headers: calm, light ---------- */
+.page-head {
+  background: #f5f5f7;
+  border-bottom: 0;
+  color: var(--ink);
+  padding: 120px 0 44px;
+}
+.page-head .eyebrow { color: var(--orange-deep); text-shadow: none; }
+.page-head h1 { color: var(--ink); text-shadow: none; font-size: clamp(2.4rem, 6vw, 4rem); }
+.page-head p { color: var(--text-dim); text-shadow: none; font-size: 1.15rem; }
+
+.section--alt { background: #f5f5f7; border: 0; }
+
+/* ---------- cards, steps, tags ---------- */
+.card, .step, .checklist-panel, .form-cta, .form-panel {
+  border: 0;
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.card:hover { transform: none; border-color: transparent; box-shadow: var(--shadow-sm); }
+.card-num, .fee-price, .cost-amount { font-family: var(--font-head); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.cost-card h3 { font-family: var(--font-head); font-weight: 700; letter-spacing: -0.025em; font-size: 1.6rem; }
+.division::before { height: 4px; }
+.step::before { font-family: var(--font-head); font-weight: 700; font-size: 1.1rem; border-radius: 12px; }
+.tag {
+  font-size: .75rem; font-weight: 600; letter-spacing: 0; text-transform: none;
+  border: 0; padding: 4px 10px;
+}
+.form-cta { border-top: 0; }
+.form-cta-crest { border-radius: 20px; mix-blend-mode: normal; }
+.checklist li::before { border-radius: 6px; }
+.contact-chip { border: 0; background: rgba(118,118,128,.12); }
+.contact-chip:hover { background: rgba(118,118,128,.2); color: var(--ink); }
+
+/* ---------- tables ---------- */
+.table-scroll { border: 0; border-radius: 20px; box-shadow: var(--shadow-sm); }
+thead th {
+  background: #fff; color: var(--text-mute);
+  text-transform: none; letter-spacing: 0; font-size: .78rem; font-weight: 600;
+  border-bottom: 0.5px solid var(--line);
+}
+tbody td { border-top: 0.5px solid var(--line); font-variant-numeric: tabular-nums; }
+tbody tr:nth-child(even) td { background: transparent; }
+tbody tr:hover td { background: #fafafa; }
+
+/* ---------- FAQ ---------- */
+.faq, .faq-item { border-color: var(--line); }
+.faq-q { font-size: 1.05rem; }
+.faq-q:hover { color: var(--orange-deep); }
+.faq-icon { border: 0; background: rgba(118,118,128,.12); color: var(--ink); }
+.faq-item.open .faq-icon { background: var(--orange); }
+
+/* ---------- schedule ---------- */
+.sched-team { text-transform: none; letter-spacing: 0; font-size: .85rem; font-weight: 600; color: var(--text-dim); }
+.sched-team select { border-radius: 12px; border: 0.5px solid rgba(0,0,0,.18); min-height: 44px; font-size: 1rem; }
+.sched-views {
+  display: inline-flex; gap: 0; padding: 2px; border: 0; border-radius: 10px;
+  background: rgba(118,118,128,.12); margin-bottom: 26px;
+}
+.sched-view {
+  font-family: var(--font-body); font-size: .92rem; font-weight: 500; letter-spacing: -0.01em;
+  color: var(--ink); padding: 7px 18px; border-radius: 8px;
+  transition: background-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.sched-view.active { background: #fff; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); }
+.sched-view.active::after { display: none; }
+.sched-more { border: 0; background: rgba(118,118,128,.12); }
+.sched-empty { border: 0; border-radius: 20px; }
+.gm-date { font-family: var(--font-head); font-weight: 700; font-size: 1.35rem; letter-spacing: -0.02em; }
+.gm {
+  border: 0; border-left: 0; border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.gm.is-final { border-left: 0; }
+.gm-day.is-today .gm:not(.is-final):not(.is-off) { background: #fff7ec; box-shadow: inset 0 0 0 1.5px var(--orange), var(--shadow-sm); }
+.gm-time { font-family: var(--font-body); font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.gm-score { font-family: var(--font-body); font-weight: 700; font-size: 1.15rem; }
+.gm-tag--final { background: rgba(118,118,128,.14); color: var(--ink); }
+
+/* ---------- footer: light, quiet ---------- */
+.footer { background: #f5f5f7; color: var(--text-dim); border-top: 0.5px solid var(--line); }
+.footer h4 { color: var(--ink); text-transform: none; letter-spacing: -0.01em; font-size: .85rem; font-weight: 600; }
+.footer .logo-mark { background: none; padding: 0; border-radius: 10px; width: 48px; height: 48px; }
+.footer .logo-word .l1 { color: var(--ink); }
+.footer .logo-word .l2 { color: var(--orange-deep); }
+.footer-links a { color: var(--text-dim); font-size: .88rem; }
+.footer-links a:hover { color: var(--ink); }
+.footer-brand p { color: var(--text-mute); font-size: .88rem; }
+.footer-bottom { border-top: 0.5px solid var(--line); color: var(--text-mute); }
+
+/* ---------- forms (registration) ---------- */
+input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="number"], input[type="password"], select, textarea {
+  border-radius: 12px !important;
+  font-family: var(--font-body);
+}
+
+/* ---------- motion ---------- */
+.reveal { transition-timing-function: cubic-bezier(.25,.1,.25,1) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .btn:active { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .navbar, .navbar.scrolled { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* ---------- registration: iOS-style grouped sections (title above the card) ---------- */
+.pform-step { position: relative; border: 0; border-radius: 20px; box-shadow: var(--shadow-sm); margin: 56px 0 0; padding: 24px 24px 8px; }
+.pform-step:first-of-type { margin-top: 44px; }
+.pform-step legend {
+  position: absolute; top: -38px; left: 6px;
+  font-family: var(--font-head); font-weight: 700; font-size: 1.3rem; letter-spacing: -0.02em;
+}
+.pform-step-n { font-family: var(--font-body); font-weight: 700; }
+
+/* ---------- notices: soft tint, no heavy bars ---------- */
+.adm-banner { background: #fff4e5; color: #7a4100; border-radius: 14px; }
+.adm-banner strong { font-family: var(--font-body); font-weight: 700; letter-spacing: 0; border-radius: 6px; }
+.notice { border: 0; border-radius: 16px; background: #fff4e5; }
+.notice strong { color: #7a4100; }
+.footer-links span { font-size: .88rem; }
+
+} /* @media screen */
