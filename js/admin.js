@@ -634,7 +634,13 @@
                   'Credencial impresa', 'Credencial entregada'];
 
     // Excel and Sheets both read a quoted field; a quote inside one is doubled.
-    const cell = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    // A value starting with = + - @ (or tab/CR) would run as a formula in
+    // Excel; a leading apostrophe keeps it plain text.
+    const cell = (v) => {
+      let s = String(v == null ? '' : v);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    };
 
     const rows = list.map((p) => [
       divisionLabel(p.division), p.team, p.name, p.dob, age(p.dob), isMinor(p) ? 'SI' : '',

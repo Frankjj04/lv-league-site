@@ -382,6 +382,7 @@
     id_type:        ['idPhoto',       'rg_e_id_type'],
     too_large:      [null,            'rg_e_too_large'],
     server_error:   [null,            'rg_e_server'],
+    too_many:       [null,            'rg_e_too_many'],
     not_configured: [null,            'rg_e_unavailable'],
   };
 

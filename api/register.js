@@ -5,6 +5,7 @@
 
 import { query, isConfigured } from '../lib/db.js';
 import { validatePlayer, decodePhoto, clean } from '../lib/validate.js';
+import { hit, ipOf, tooMany } from '../lib/ratelimit.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -22,6 +23,11 @@ export default async function handler(req, res) {
   // Honeypot: a real person never fills a field they cannot see. Answer 200 so
   // a bot cannot tell it was caught.
   if (clean((req.body || {}).website, 80)) return res.status(200).json({ ok: true });
+
+  // A family or a coach may sign several players up from one phone: 20 an
+  // hour per address, enough for that, too few for a script.
+  const rl = await hit(query, 'register', ipOf(req), 20, 60 * 60);
+  if (!rl.ok) return tooMany(res, rl);
 
   // Every refusal carries a code as well as a message. The sign-up form turns
   // the code into a line in the player's own language and points at the field

@@ -4,6 +4,8 @@
 
 import { checkPassword, issueCookie, clearCookie, isSignedIn, isConfigured }
   from '../lib/auth.js';
+import { query, isConfigured as dbConfigured } from '../lib/db.js';
+import { hit, ipOf, tooMany } from '../lib/ratelimit.js';
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
@@ -25,6 +27,16 @@ export default async function handler(req, res) {
       error: 'not_configured',
       message: 'Falta configurar ADMIN_PASSWORD en el proyecto.',
     });
+  }
+
+  // Guessing limits, shared by every instance and by both sign-in pages (the
+  // coach's password works on the referee page too): 10 tries per address and
+  // 60 overall per 15 minutes. If the count can't be checked, refuse.
+  if (dbConfigured()) {
+    const mine = await hit(query, 'login', ipOf(req), 10, 15 * 60, { failClosed: true });
+    if (!mine.ok) return tooMany(res, mine);
+    const all = await hit(query, 'login_all', '*', 60, 15 * 60, { failClosed: true });
+    if (!all.ok) return tooMany(res, all);
   }
 
   const password = (req.body && req.body.password) || '';
