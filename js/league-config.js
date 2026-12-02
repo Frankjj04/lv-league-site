@@ -114,7 +114,8 @@ window.LVSL_CONFIG = {
     {
       id: 'martes-open',
       // Fields the coach picks from when he adds a game (sent 2026-10-09).
-      fields: ['KZ 1 · Campo 1', 'KZ 1 · Campo 2'],
+      // Campo 3 added 2026-12-01 (coach: "ponme en Martes Libre campo #3").
+      fields: ['KZ 1 · Campo 1', 'KZ 1 · Campo 2', 'KZ 1 · Campo 3'],
       es: 'Martes — Open',
       en: 'Tuesday — Open',
       format: '8v8',
