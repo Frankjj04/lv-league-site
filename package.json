@@ -11,6 +11,6 @@
     "pg": "^8.13.1"
   },
   "scripts": {
-    "test": "node test/api.test.mjs"
+    "test": "node test/api.test.mjs && node test/db.test.mjs"
   }
 }

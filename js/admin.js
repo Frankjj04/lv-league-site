@@ -48,6 +48,76 @@
     return isNaN(d) ? '' : d.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
   };
 
+  /* ---------- player photos ----------
+     The roster has hundreds of photos and each one is a database read. Asking
+     for all of them at once took the database down (2026-12-17), so they load
+     a few at a time, and only the ones on or near the screen: a photo scrolled
+     past before its turn is skipped. Each is kept until sign-out, so searching
+     or printing does not ask for it again. */
+  const PHOTOS_AT_ONCE = 4;
+  const PHOTO_WAIT_MS = 25_000;
+  const photoCache = new Map();      // url -> Promise of a blob: url
+  const photoQueue = [];             // asked for by name: printing, a player's panel
+  const onScreen = new Set();        // roster <img>s near the screen, waiting their turn
+  let photosBusy = 0;
+
+  async function fetchPhoto(url) {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), PHOTO_WAIT_MS);
+    try {
+      const res = await fetch(url, { signal: stop.signal });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return URL.createObjectURL(await res.blob());
+    } finally { clearTimeout(timer); }
+  }
+
+  function nextPhoto() {
+    while (photosBusy < PHOTOS_AT_ONCE) {
+      if (!photoQueue.length) {
+        const img = onScreen.values().next().value;
+        if (!img) return;
+        onScreen.delete(img);
+        nearScreen.unobserve(img);
+        fillPhoto(img);              // joins the queue, unless it was kept
+        continue;
+      }
+      const job = photoQueue.shift();
+      photosBusy++;
+      fetchPhoto(job.url).then(job.resolve, job.reject).finally(() => { photosBusy--; nextPhoto(); });
+    }
+  }
+
+  function loadPhoto(url) {
+    if (!url.startsWith('/api/')) return Promise.resolve(url);   // the sample roster's drawings
+    if (!photoCache.has(url)) {
+      const wait = new Promise((resolve, reject) => { photoQueue.push({ url, resolve, reject }); });
+      wait.catch(() => { if (photoCache.get(url) === wait) photoCache.delete(url); });   // can be asked for again
+      photoCache.set(url, wait);
+      nextPhoto();
+    }
+    return photoCache.get(url);
+  }
+
+  function forgetPhotos() {
+    onScreen.clear();
+    photoQueue.splice(0).forEach((job) => job.reject(new Error('signed out')));
+    photoCache.forEach((wait) => wait.then((u) => URL.revokeObjectURL(u), () => {}));
+    photoCache.clear();
+  }
+
+  // <img data-photo="…"> gets its picture from here. A failed one stays blank.
+  const fillPhoto = (img) => loadPhoto(img.dataset.photo).then((u) => { img.src = u; }, () => {});
+
+  const nearScreen = 'IntersectionObserver' in window
+    ? new IntersectionObserver((entries) => {
+        entries.forEach((en) => { if (en.isIntersecting) onScreen.add(en.target); else onScreen.delete(en.target); });
+        nextPhoto();
+      }, { rootMargin: '300px' })
+    : null;
+
+  const photosIn = (box) => box.querySelectorAll('img[data-photo]')
+    .forEach((img) => { if (nearScreen) nearScreen.observe(img); else fillPhoto(img); });
+
   const payLabel = (m) => ({
     cash: 'Efectivo', zelle: 'Zelle', stripe: 'Tarjeta', other: 'Otro',
   }[m] || m);
@@ -138,6 +208,7 @@
   document.querySelectorAll('[data-signout]').forEach((b) => b.addEventListener('click', async () => {
     try { await fetch('/api/login', { method: 'DELETE' }); } catch (e) { /* sign out anyway */ }
     players = [];
+    forgetPhotos();
     showGate('');
     $('gateErr').hidden = true;
   }));
@@ -306,6 +377,8 @@
             'el formulario en lvsl.futbol/registro';
     }
 
+    if (nearScreen) nearScreen.disconnect();
+    onScreen.clear();
     $('roster').innerHTML = sorted.map(([key, members]) => {
       const team = key.split('||')[1];
       const div  = key.split('||')[0];
@@ -328,6 +401,7 @@
         '<ul class="team-list">' + members.map(playerRow).join('') + '</ul>' +
       '</section>';
     }).join('');
+    photosIn($('roster'));
 
     $('roster').querySelectorAll('.pl').forEach((el) => {
       el.addEventListener('click', (e) => {
@@ -344,7 +418,7 @@
   function playerRow(p) {
     return '<li class="pl" data-id="' + p.id + '" tabindex="0">' +
       (p.photo
-        ? '<img class="pl-photo" src="' + esc(p.photo) + '" alt="" />'
+        ? '<img class="pl-photo" data-photo="' + esc(p.photo) + '" alt="" />'
         : '<span class="pl-photo pl-photo--none" title="Sin foto">?</span>') +
       '<span class="pl-main">' +
         '<span class="pl-name">' + esc(p.name) +
@@ -429,7 +503,7 @@
 
     $('sheetBody').innerHTML =
       '<div class="sh-top">' +
-        '<img src="' + esc(p.photo) + '" alt="" class="sh-photo" />' +
+        '<img' + (p.photo ? ' data-photo="' + esc(p.photo) + '"' : '') + ' alt="" class="sh-photo" />' +
         '<div>' +
           '<h2 id="sheetName">' + esc(p.name) + '</h2>' +
           '<p class="sh-team">' + esc(p.team) + ' · ' + esc(divisionLabel(p.division)) + '</p>' +
@@ -479,6 +553,9 @@
         '<strong>Falta su ID o pasaporte.</strong> Tómale una foto a su identificación.' +
           (isMinor(p) ? ' Por ser menor de edad, también sirve su ID de la escuela.' : ''),
         'Tomar o subir foto del ID');
+
+    const face = $('sheetBody').querySelector('.sh-photo[data-photo]');
+    if (face) fillPhoto(face);
 
     if ($('shPrint')) $('shPrint').addEventListener('click', () => { closeSheet(); openPrint([p]); });
 
@@ -692,7 +769,7 @@
       '</div>' +
       (CFG.season ? '<span class="cred-season">' + esc(CFG.season) + '</span>' : '') +
       '<div class="cred-body">' +
-        '<img src="' + esc(p.photo) + '" alt="" class="cred-photo" />' +
+        '<img data-photo="' + esc(p.photo) + '" alt="" class="cred-photo" />' +
         '<div class="cred-info">' +
           // Long names get a smaller size so they stay within two lines.
           '<div class="cred-name' + (p.name.length > 30 ? ' cred-name--xl' : p.name.length > 20 ? ' cred-name--long' : '') + '">' + esc(p.name) + '</div>' +
@@ -708,23 +785,55 @@
   // Safari ignores the card page size and prints each card on a letter page.
   const isSafari = /^((?!chrome|chromium|crios|fxios|android|edg).)*safari/i.test(navigator.userAgent);
 
+  const printButtons = (on) =>
+    document.querySelectorAll('[data-print-mode]').forEach((b) => { b.disabled = !on; });
+
+  let printTurn = 0;                 // closing or reopening the window cancels the one before
+
   function openPrint(list) {
+    printTurn++;
     printList = list.filter((p) => p.photo);
     const missing = list.length - printList.length;
     const n = printList.length;
     $('prLede').textContent = (n ? n + ' credencial' + (n === 1 ? '' : 'es') : 'Nadie tiene foto todavía') +
       (missing ? ' · ' + missing + ' sin foto no se imprime' + (missing === 1 ? '' : 'n') : '');
-    document.querySelectorAll('[data-print-mode]').forEach((b) => { b.disabled = !n; });
+    printButtons(n > 0);
     $('prPreview').innerHTML = printList.map(credHtml).join('');
+    $('prPreview').querySelectorAll('img[data-photo]').forEach(fillPhoto);
     $('prPreview').hidden = !n;
     $('prSafari').hidden = !isSafari;
     $('printSheet').hidden = false;
   }
 
-  function closePrint() { $('printSheet').hidden = true; }
+  function closePrint() { printTurn++; $('printSheet').hidden = true; }
 
-  function printCards(mode) {
-    $('credSheet').innerHTML = printList.map(credHtml).join('');
+  async function printCards(mode) {
+    const turn = printTurn;
+    const list = printList;
+    const n = list.length;
+    let got = 0;
+    const progress = () => { $('prLede').textContent = 'Cargando fotos… ' + got + ' de ' + n; };
+
+    // Print only once every photo has loaded, or cards come out blank.
+    printButtons(false);
+    progress();
+    const loaded = await Promise.allSettled(list.map((p) => loadPhoto(p.photo).then((u) => {
+      got++;
+      if (turn === printTurn) progress();
+      return u;
+    })));
+    if (turn !== printTurn) return;
+    printButtons(true);
+
+    const failed = loaded.filter((r) => r.status === 'rejected').length;
+    if (failed) {
+      $('prLede').textContent = (failed === 1 ? 'No cargó 1 foto' : 'No cargaron ' + failed + ' fotos') +
+        ', así que no se imprimió nada. Inténtalo otra vez en un momento.';
+      return;
+    }
+
+    $('credSheet').innerHTML = list.map(credHtml).join('');
+    $('credSheet').querySelectorAll('img[data-photo]').forEach((img, i) => { img.src = loaded[i].value; });
 
     // @page can't be scoped by a class, so the page size for this print is
     // swapped in here: one card per page for the Magicard, letter otherwise.
@@ -734,10 +843,9 @@
       : '@page { margin: .35in; }';
     closePrint();
 
-    // Print only once every photo has loaded, or cards come out blank.
     const imgs = [...$('credSheet').querySelectorAll('img')];
-    Promise.all(imgs.map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })))
-      .then(() => window.print());
+    await Promise.all(imgs.map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })));
+    window.print();
   }
 
   // Each team's header has its own print button (playoffs go team by team).
