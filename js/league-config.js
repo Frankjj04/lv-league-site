@@ -11,7 +11,8 @@
    capitalised exactly as they appear on his schedules, so a player sees
    the same string on the form that he sees on the schedule.
 
-   Every division is 8v8 except Sunday, which is 11v11.
+   Every division is 8v8 except Sunday, which is 11v11, and the Monday
+   and Wednesday 6v6 divisions at Leavitt Park.
 
    Division names are just the day plus "Open" or "Over 35" — Frank asked
    for that on 2026-09-10 so the dropdown is quick to read.
@@ -55,9 +56,20 @@ window.LVSL_CONFIG = {
   places: [
     { name: 'KZ', address: 'Kellogg Zaher Sports Complex, 7901 W Washington Ave, Las Vegas, NV 89128' },
     { name: 'Freedom Park', address: 'Gary Reese Freedom Park, 850 N Mojave Rd, Las Vegas, NV 89101' },
+    { name: 'Leavitt Park', address: 'Justice Myron E. Leavitt & Jaycee Community Park, 2100 E St Louis Ave, Las Vegas, NV 89104' },
   ],
 
   divisions: [
+    {
+      id: 'lunes-6v6',
+      // Asked for by the coach 2026-12-23. No teams yet: he adds them from
+      // /admin (Tabla), and until then a player types the team's name.
+      fields: ['Leavitt Park · Campo 1', 'Leavitt Park · Campo 2', 'Leavitt Park · Campo 3', 'Leavitt Park · Campo 4'],
+      es: 'Lunes — 6v6',
+      en: 'Monday — 6v6',
+      format: '6v6',
+      teams: [],
+    },
     {
       id: 'martes-over35',
       // Fields the coach picks from when he adds a game (sent 2026-10-09).
@@ -208,6 +220,16 @@ window.LVSL_CONFIG = {
         'PUMAS FC': { p: 2, w: 0, d: 0, l: 2, gf: 3, ga: 12 },
         'CHIVAS NLV': { p: 4, w: 0, d: 0, l: 4, gf: 0, ga: 11 },
       },
+    },
+    {
+      id: 'miercoles-6v6',
+      // Asked for by the coach 2026-12-23. No teams yet: he adds them from
+      // /admin (Tabla), and until then a player types the team's name.
+      fields: ['Leavitt Park · Campo 1', 'Leavitt Park · Campo 2', 'Leavitt Park · Campo 3', 'Leavitt Park · Campo 4'],
+      es: 'Miércoles — 6v6',
+      en: 'Wednesday — 6v6',
+      format: '6v6',
+      teams: [],
     },
     {
       id: 'viernes-open',
