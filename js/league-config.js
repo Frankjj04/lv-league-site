@@ -62,8 +62,8 @@ window.LVSL_CONFIG = {
   divisions: [
     {
       id: 'lunes-6v6',
-      // Asked for by the coach 2026-12-23. No teams yet: he adds them from
-      // /admin (Tabla), and until then a player types the team's name.
+      // Asked for by the coach 2026-12-23. Teams are added from /admin
+      // (Tabla); players can only sign up for a team once it is there.
       fields: ['Leavitt Park · Campo 1', 'Leavitt Park · Campo 2', 'Leavitt Park · Campo 3', 'Leavitt Park · Campo 4'],
       es: 'Lunes — Open 6v6',
       en: 'Monday — Open 6v6',
@@ -223,8 +223,8 @@ window.LVSL_CONFIG = {
     },
     {
       id: 'miercoles-6v6',
-      // Asked for by the coach 2026-12-23. No teams yet: he adds them from
-      // /admin (Tabla), and until then a player types the team's name.
+      // Asked for by the coach 2026-12-23. Teams are added from /admin
+      // (Tabla); players can only sign up for a team once it is there.
       fields: ['Leavitt Park · Campo 1', 'Leavitt Park · Campo 2', 'Leavitt Park · Campo 3', 'Leavitt Park · Campo 4'],
       es: 'Miércoles — Open 6v6',
       en: 'Wednesday — Open 6v6',

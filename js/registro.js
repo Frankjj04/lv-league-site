@@ -35,7 +35,7 @@
   const teamSel     = $('team');
   const otherField  = $('otherTeamField');
   const otherInput  = $('teamOther');
-  const teamField   = teamSel.closest('.field');
+  const noTeams     = $('noTeams');
 
   function fillDivisions() {
     const keep = divisionSel.value;
@@ -56,7 +56,7 @@
 
     if (!div) {
       teamSel.disabled = true;
-      teamField.hidden = false;
+      noTeams.hidden = true;
       showOther(false);
       return;
     }
@@ -69,21 +69,20 @@
       teamSel.appendChild(o);
     });
 
-    if (CFG.allowOtherTeam || !teams.length) {
+    if (CFG.allowOtherTeam) {
       const o = document.createElement('option');
       o.value = OTHER;
       o.textContent = t('rg_team_other_opt', 'Mi equipo no está en la lista');
       teamSel.appendChild(o);
     }
 
-    teamSel.disabled = false;
+    // A division with no teams yet: players only choose, never type (Frank,
+    // 2026-12-26). The note says so until a team is added in /admin (Tabla).
+    const none = teamSel.options.length === 1;
+    teamSel.disabled = none;
+    noTeams.hidden = !none;
     // Only restore the old pick if this division actually has it.
     teamSel.value = Array.from(teamSel.options).some((o) => o.value === keep) ? keep : '';
-
-    // A division with no team list yet: skip the empty dropdown and ask for
-    // the team's name straight away.
-    teamField.hidden = !teams.length;
-    if (!teams.length) teamSel.value = OTHER;
 
     showOther(teamSel.value === OTHER);
   }
@@ -94,7 +93,7 @@
     if (!on) otherInput.value = '';
   }
 
-  divisionSel.addEventListener('change', () => { fillTeams(); clearErr(divisionSel); });
+  divisionSel.addEventListener('change', () => { fillTeams(); clearErr(divisionSel); clearErr(teamSel); });
   teamSel.addEventListener('change', () => { showOther(teamSel.value === OTHER); clearErr(teamSel); });
 
   fillDivisions();
@@ -287,6 +286,7 @@
 
     need(divisionSel, 'rg_e_division', 'Elige tu división.');
     if (!teamSel.disabled) need(teamSel, 'rg_e_team', 'Busca el equipo con el que juegas.');
+    else if (divisionSel.value) need(teamSel, 'rg_e_no_teams', 'Esta división todavía no tiene equipos.');
     if (!otherField.hidden) need(otherInput, 'rg_e_team_other', 'Escribe el nombre de tu equipo.');
 
     need($('name'), 'rg_e_name', 'Escribe tu nombre completo.');
